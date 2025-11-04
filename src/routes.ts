@@ -1,4 +1,4 @@
-import { Router, /*Request, */ Response } from "express";
+import { Router, Request, Response } from "express";
 
 const router: Router = Router();
 
@@ -15,8 +15,8 @@ const router: Router = Router();
  *      200:
  *        description: Server up and running.
  */
-router.get("/", (/*req: Request, */ res: Response) => {
-  res.status(200).send({ message: "Alt apps API is running!" });
+router.get("/", (req: Request, res: Response) => {
+  res.status(200).send({ message: "Ship 3D API is running!" });
 });
 
 export default router;

@@ -29,7 +29,7 @@ npm install
 
 ### Environment Variables
 
-This project uses "dotenv-flow" to manage environment variables. Create ".env" and ".env.development" files in the root of the project.
+This project uses "dotenv-flow" to manage environment variables. Create ".env", ".env.development" and ".env.test" files in the root of the project.
 
 Example ".env" file:
 
