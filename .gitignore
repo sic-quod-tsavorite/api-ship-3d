@@ -1,0 +1,15 @@
+node_modules
+dist
+.vscode
+!.vscode/extensions.json
+
+.env*
+
+playwright-report
+
+test-results
+
+# Playwright
+/playwright-report/
+/blob-report/
+/playwright/.cache/

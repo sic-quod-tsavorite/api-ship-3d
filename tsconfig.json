@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    /* Base Configuration */
+    "target": "ES2023",
+    "module": "commonjs",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "moduleResolution": "node10",
+    "baseUrl": ".",
+    "moduleDetection": "force",
+    "paths": {
+      "*": ["node_modules/*"]
+    },
+    /* Type Checking */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+    "noImplicitAny": true,
+
+    /* Additional Options */
+    "resolveJsonModule": true,
+    "allowJs": false,
+    "sourceMap": true,
+    "outDir": "dist",
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
+  },
+  "include": ["./src"],
+  "exclude": ["node_modules/**/*"]
+}

@@ -1,0 +1,44 @@
+name: API-SHIP-3D Actions Build Status
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [22.x, 24.x] # Test on LTS: Jod & Krypton
+        mongodb-version: ["6.0", "latest"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # Fetch entire repository contents
+
+      - name: Use Node.JS ${{ matrix.node-version }}
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      # Spin up MongoDB Docker instance in GitHub Actions
+      # - name: Start MongoDB
+      #   uses: supercharge/mongodb-github-action@1.12.0
+      #   with:
+      #     mongodb-version: ${{ matrix.mongodb-version }}
+
+      # - name: Create .env file
+      #   run: |
+      #     touch .env
+      #     echo "${{secrets.API}}" >> .env
+
+      - name: NPM install, check lint, build and test
+        run: |
+          npm install
+          npm run lint
+          npm run test
+          npm run build
