@@ -1,0 +1,186 @@
+// imports
+import { Request, Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
+import Joi, { ValidationResult } from "joi";
+
+// Project imports
+import { userModel } from "../models/userModel";
+import { User } from "../interfaces/user";
+import { connect, disconnect } from "../repository/database";
+
+/**
+ * Register a new user
+ * @param req Request
+ * @param res Response
+ * @returns
+ */
+export async function registerUser(req: Request, res: Response): Promise<void> {
+  try {
+    const user = req.body as User;
+    // validate the user and password info
+    const { error } = validateUserRegistrationInfo(user);
+
+    if (error != null) {
+      res.status(400).json(error.details[0].message);
+      return;
+    }
+
+    await connect();
+
+    // check if the email is already registered
+    const emailExists = await userModel.findOne({ email: user.email });
+
+    if (emailExists != null) {
+      res.status(400).json({ error: "Email already exists" });
+      return;
+    }
+
+    // hash the password
+    const salt = await bcrypt.genSalt(12);
+    const passwordHashed = await bcrypt.hash(user.password, salt);
+
+    // create a user object and save it to the database
+    const userObject = new userModel({
+      name: user.name,
+      email: user.email,
+      password: passwordHashed,
+    });
+
+    // Use mongoose save function
+    const savedUser = await userObject.save();
+
+    res.status(200).json({ error: null, data: savedUser._id });
+  } catch (err) {
+    res
+      .status(500)
+      .send("Error registering user. Error: " + (err as Error).message);
+  } finally {
+    await disconnect();
+  }
+}
+
+/**
+ * Login an existing user
+ * @param req
+ * @param res
+ * @returns
+ */
+export async function loginUser(req: Request, res: Response): Promise<void> {
+  try {
+    const user = req.body as User;
+    // validate user login info
+    const { error } = validateUserLoginInfo(user);
+
+    if (error) {
+      res.status(400).json({ error: error.details[0].message });
+      return;
+    }
+
+    // find the user in the repository
+    await connect();
+
+    const userFromDb: User | null = await userModel.findOne({
+      email: user.email,
+    });
+
+    if (!userFromDb) {
+      res.status(400).json({ error: "Email or password is incorrect" });
+      return;
+    } else {
+      // create auth(jwt) token and send it back
+      const validPassword: boolean = await bcrypt.compare(
+        user.password,
+        userFromDb.password
+      );
+
+      if (!validPassword) {
+        res.status(400).json({ error: "Email or password is incorrect" });
+        return;
+      }
+
+      const userId: string = userFromDb.id;
+      const token: string = jwt.sign(
+        {
+          // payload
+          name: userFromDb.name,
+          email: userFromDb.email,
+          id: userId,
+        },
+        process.env.TOKEN_SECRET as string,
+        { expiresIn: "2h" }
+      );
+
+      // attach the token and send it back to the client
+      res
+        .status(200)
+        .header("auth-token", token)
+        .json({ error: null, data: { userId, token } });
+    }
+  } catch (err) {
+    res
+      .status(500)
+      .send("Error logging in user. Error: " + (err as Error).message);
+  } finally {
+    await disconnect();
+  }
+}
+
+/**
+ * Middleware logic to verify the client jwt token
+ * @param req
+ * @param res
+ * @param next
+ */
+export function verifyToken(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  const token = req.header("auth-token");
+
+  if (token == null) {
+    res.status(401).json({ error: "Access denied" });
+    return;
+  }
+
+  try {
+    if (token) {
+      jwt.verify(token, process.env.TOKEN_SECRET as string);
+      next();
+    }
+  } catch (err) {
+    res
+      .status(400)
+      .json({ error: "Invalid token. Error: " + (err as Error).message });
+  }
+}
+
+/**
+ * Validate user registration info (name, email, password)
+ * @param data
+ * @returns
+ */
+export function validateUserRegistrationInfo(data: User): ValidationResult {
+  const schema = Joi.object({
+    name: Joi.string().min(6).max(100).required(),
+    email: Joi.string().email().min(6).max(254).required(),
+    password: Joi.string().min(8).max(70).required(),
+  });
+
+  return schema.validate(data);
+}
+
+/**
+ * Validate user login info (email, password)
+ * @param data
+ * @returns
+ */
+export function validateUserLoginInfo(data: User): ValidationResult {
+  const schema = Joi.object({
+    email: Joi.string().email().min(6).max(254).required(),
+    password: Joi.string().min(8).max(70).required(),
+  });
+
+  return schema.validate(data);
+}
