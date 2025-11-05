@@ -1,7 +1,7 @@
 {
   "name": "api-ship-3d",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.1",
   "type": "commonjs",
   "scripts": {
     "build": "rm -rf ./dist && tsc",
@@ -24,14 +24,12 @@
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
-    "cross-env": "^10.1.0",
     "dotenv-flow": "^4.1.0",
     "express": "^5.1.0",
     "joi": "^18.0.1",
     "jsonwebtoken": "^9.0.2",
     "mongodb": "^6.20.0",
     "mongoose": "^8.19.2",
-    "nodemon": "^3.1.10",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1"
   },
@@ -47,7 +45,9 @@
     "@types/swagger-ui-express": "^4.1.8",
     "@typescript-eslint/eslint-plugin": "^8.46.3",
     "@typescript-eslint/parser": "^8.46.3",
+    "cross-env": "^10.1.0",
     "eslint-plugin-prettier": "^5.5.4",
+    "nodemon": "^3.1.10",
     "prettier": "^3.6.2",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"

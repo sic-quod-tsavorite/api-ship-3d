@@ -2,6 +2,7 @@ import express, { Application } from "express";
 import dotenvFlow from "dotenv-flow";
 import routes from "./routes";
 import cors from "cors";
+import { testConnection } from "./repository/database";
 
 dotenvFlow.config();
 
@@ -18,10 +19,15 @@ export function startServer(): void {
   // bind routes to the app
   app.use("/api-ship-3d", routes);
 
-  // start the server and get port from .env or default to 4000
-  const PORT: number = parseInt(process.env.PORT as string) || 4000;
+  //test connection by first connecting and then disconnecting to the db
+  testConnection().catch((error) => {
+    console.error("Database connection failed:", error);
+  });
+
+  // start the server and get port from .env
+  const PORT: number = parseInt(process.env.PORT as string);
   app.listen(PORT, function (): void {
-    console.warn("Server is running on port: " + PORT);
+    console.warn("Server is running");
   });
 }
 
