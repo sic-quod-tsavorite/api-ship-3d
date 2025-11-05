@@ -61,7 +61,7 @@ Run Playwright tests on the application:
 
 ```bash
 # npm
-npm run pwTest
+npm run test
 ```
 
 ## Production
