@@ -7,6 +7,16 @@ import Joi, { ValidationResult } from "joi";
 // Project imports
 import { userModel } from "../models/userModel";
 import { User } from "../interfaces/user";
+// Extend the Request interface to include a user property
+declare module "express-serve-static-core" {
+  interface Request {
+    user?: {
+      id: string;
+      name: string;
+      email: string;
+    };
+  }
+}
 import { connect, disconnect } from "../repository/database";
 
 /**
@@ -147,12 +157,44 @@ export function verifyToken(
   try {
     if (token) {
       jwt.verify(token, process.env.TOKEN_SECRET as string);
+      req.user = jwt.decode(token) as Request["user"];
       next();
     }
   } catch (err) {
     res
       .status(400)
       .json({ error: "Invalid token. Error: " + (err as Error).message });
+  }
+}
+
+/**
+ * Delete an existing user
+ * @param req
+ * @param res
+ * @returns
+ */
+export async function deleteUser(req: Request, res: Response): Promise<void> {
+  try {
+    if (!req.user?.id) {
+      res
+        .status(401)
+        .json({ error: "Unauthorized: User ID not found in token" });
+      return;
+    }
+    const userId = req.user.id;
+    await connect();
+    const deletedUser = await userModel.findByIdAndDelete(userId);
+    if (!deletedUser) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+    res.status(200).json({ error: null, message: "User deleted successfully" });
+  } catch (err) {
+    res
+      .status(500)
+      .send("Error deleting user. Error: " + (err as Error).message);
+  } finally {
+    await disconnect();
   }
 }
 
@@ -164,8 +206,20 @@ export function verifyToken(
 export function validateUserRegistrationInfo(data: User): ValidationResult {
   const schema = Joi.object({
     name: Joi.string().min(6).max(100).required(),
-    email: Joi.string().email().min(6).max(254).required(),
-    password: Joi.string().min(8).max(70).required(),
+    email: Joi.string()
+      .email()
+      .min(6)
+      .max(254)
+      .required()
+      .pattern(new RegExp("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")),
+    password: Joi.string()
+      .min(8)
+      .max(70)
+      .required()
+      .pattern(new RegExp("^(?=.*[a-z])"))
+      .pattern(new RegExp("^(?=.*[A-Z])"))
+      .pattern(new RegExp("^(?=.*[0-9])"))
+      .pattern(new RegExp(`^(?=.*[!@#$%^&'*(),.?":{}|<>½§¾£€¥+~;=\`_\\-])`)),
   });
 
   return schema.validate(data);
@@ -178,7 +232,12 @@ export function validateUserRegistrationInfo(data: User): ValidationResult {
  */
 export function validateUserLoginInfo(data: User): ValidationResult {
   const schema = Joi.object({
-    email: Joi.string().email().min(6).max(254).required(),
+    email: Joi.string()
+      .email()
+      .min(6)
+      .max(254)
+      .required()
+      .pattern(new RegExp("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")),
     password: Joi.string().min(8).max(70).required(),
   });
 
