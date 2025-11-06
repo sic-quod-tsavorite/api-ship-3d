@@ -23,7 +23,6 @@ Use Visual Studio Code with recommended plugins from ".vscode" directory. Or an 
 Make sure to install dependencies:
 
 ```bash
-# npm
 npm install
 ```
 
@@ -35,13 +34,19 @@ Example ".env" file:
 
 ```
 PORT=4000
-JWT_SECRET=your_jwt_secret
+TOKEN_SECRET=your_token_secret
 ```
 
 Example ".env.development" file:
 
 ```
-MONGO_URI=mongodb://localhost:27017/ship-3d
+DBHOST=mongodb:url:devDB
+```
+
+Example ".env.test" file:
+
+```
+DBHOST=mongodb:url:testDB
 ```
 
 ## Development Server
@@ -49,7 +54,6 @@ MONGO_URI=mongodb://localhost:27017/ship-3d
 To start the development server with auto-reloading on file changes, run:
 
 ```bash
-# npm
 npm run start-dev
 ```
 
@@ -60,7 +64,6 @@ The server will be running on the port specified in your environment variables.
 Run Playwright tests on the application:
 
 ```bash
-# npm
 npm run test
 ```
 
@@ -69,13 +72,11 @@ npm run test
 Run lint on the application and check for errors/warnings:
 
 ```bash
-# npm
 npm run lint
 ```
 
 Build the application for production. This will compile the TypeScript files into JavaScript in the "dist" directory.
 
 ```bash
-# npm
 npm run build
 ```
