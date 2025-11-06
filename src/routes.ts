@@ -43,7 +43,7 @@ router.get("/", (req: Request, res: Response) => {
  *             $ref: "#/components/schemas/User"
  *     responses:
  *       201:
- *         description: User created succesfully
+ *         description: User created successfully
  *         content:
  *           application/json:
  *             schema:
