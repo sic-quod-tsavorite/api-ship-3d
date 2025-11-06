@@ -31,9 +31,6 @@ jobs:
         with:
           mongodb-version: ${{ matrix.mongodb-version }}
 
-      - name: Wait for MongoDB to start
-        run: sleep 10
-
       - name: Create .env file
         run: |
           touch .env

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { faker } from "@faker-js/faker";
 
 export default function auth() {
   let user: {
@@ -7,8 +8,8 @@ export default function auth() {
     password: string;
     token?: string;
   } = {
-    name: "Test Username",
-    email: "correctmail@live.dk",
+    name: faker.person.fullName(),
+    email: faker.internet.email(),
     password: "Password123!",
   };
 
