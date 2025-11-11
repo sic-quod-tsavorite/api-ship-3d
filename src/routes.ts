@@ -5,6 +5,8 @@ import {
   registerUser,
   deleteUser,
   verifyToken,
+  logoutUser,
+  checkAuth,
 } from "./controllers/authController";
 
 const router: Router = Router();
@@ -82,6 +84,38 @@ router.post("/user/register", registerUser);
  *                   type: string
  */
 router.post("/user/login", loginUser);
+
+/**
+ * @swagger
+ * /user/logout:
+ *   post:
+ *     tags:
+ *       - User Routes
+ *     summary: Logout a user
+ *     description: Clears the authentication cookie
+ *     responses:
+ *       200:
+ *         description: User logged out successfully
+ */
+router.post("/user/logout", logoutUser);
+
+/**
+ * @swagger
+ * /user/check-auth:
+ *   get:
+ *     tags:
+ *       - User Routes
+ *     summary: Check authentication status
+ *     description: Checks if the user is authenticated
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: User is authenticated
+ *       401:
+ *         description: Unauthorized
+ */
+router.get("/user/check-auth", verifyToken, checkAuth);
 
 /**
  * @swagger

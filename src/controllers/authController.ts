@@ -121,11 +121,23 @@ export async function loginUser(req: Request, res: Response): Promise<void> {
         { expiresIn: "2h" }
       );
 
-      // attach the token and send it back to the client
+      // attach the token as a cookie and send it back to the client
       res
         .status(200)
-        .header("auth-token", token)
-        .json({ error: null, data: { userId, token } });
+        .cookie("auth-token", token, {
+          httpOnly: true,
+          secure:
+            process.env.NODE_ENV === "development" ||
+            process.env.NODE_ENV === "test"
+              ? false
+              : true, // not secure in development or test
+          sameSite:
+            process.env.NODE_ENV === "development" ||
+            process.env.NODE_ENV === "test"
+              ? "lax"
+              : "strict", // not strict in development or test
+        })
+        .json({ error: null, data: { userId } });
     }
   } catch (err) {
     res
@@ -134,6 +146,15 @@ export async function loginUser(req: Request, res: Response): Promise<void> {
   } finally {
     await disconnect();
   }
+}
+
+/**
+ * Logout an existing user
+ * @param req
+ * @param res
+ */
+export function logoutUser(req: Request, res: Response): void {
+  res.clearCookie("auth-token").status(200).json({ message: "Logged out" });
 }
 
 /**
@@ -147,24 +168,44 @@ export function verifyToken(
   res: Response,
   next: NextFunction
 ): void {
-  const token = req.header("auth-token");
+  const token = req.cookies["auth-token"] as string;
 
-  if (token == null) {
+  if (!token) {
     res.status(401).json({ error: "Access denied" });
     return;
   }
 
   try {
-    if (token) {
-      jwt.verify(token, process.env.TOKEN_SECRET as string);
-      req.user = jwt.decode(token) as Request["user"];
+    const payload = jwt.verify(token, process.env.TOKEN_SECRET as string);
+
+    if (typeof payload === "object") {
+      req.user = {
+        id: String(payload.id ?? ""),
+        name: String(payload.name ?? ""),
+        email: String(payload.email ?? ""),
+      };
       next();
+      return;
     }
+
+    res.status(400).json({ error: "Invalid token payload" });
   } catch (err) {
     res
       .status(400)
       .json({ error: "Invalid token. Error: " + (err as Error).message });
   }
+}
+
+/**
+ * Check if user is authenticated
+ * @param req
+ * @param res
+ */
+export function checkAuth(req: Request, res: Response): void {
+  res.status(200).json({
+    isAuthenticated: true,
+    user: { id: req.user?.id, name: req.user?.name, email: req.user?.email },
+  });
 }
 
 /**

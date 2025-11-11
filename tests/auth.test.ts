@@ -6,7 +6,6 @@ export default function auth() {
     name: string;
     email: string;
     password: string;
-    token?: string;
   } = {
     name: faker.person.fullName(),
     email: faker.internet.email(),
@@ -133,34 +132,24 @@ export default function auth() {
       expect(json.error).toBe("Email or password is incorrect");
     });
 
-    // Test case: should login a user successfully
-    test("should login a user successfully", async ({ request }) => {
-      const response = await request.post("/api-ship-3d/user/login", {
+    // Test case: should login a user successfully and delete the user
+    test("should login and delete the user successfully", async ({
+      request,
+    }) => {
+      // Login
+      const loginResponse = await request.post("/api-ship-3d/user/login", {
         data: { email: user.email, password: user.password },
       });
-      expect(response.status()).toBe(200);
-      const json = await response.json();
-      expect(json.error).toBeNull();
-      expect(json.data.token).toBeDefined();
-      user.token = json.data.token;
-    });
+      expect(loginResponse.status()).toBe(200);
+      const loginJson = await loginResponse.json();
+      expect(loginJson.error).toBeNull();
 
-    // Test case: should delete the user successfully
-    test("should delete the user successfully", async ({ request }) => {
-      if (!user.token) {
-        throw new Error("Login token not available for delete test");
-      }
-
-      const response = await request.delete("/api-ship-3d/user/delete", {
-        headers: {
-          "auth-token": user.token,
-        },
-      });
-      expect(response.status()).toBe(200);
-      const json = await response.json();
-      expect(json.error).toBeNull();
-      expect(json.message).toBe("User deleted successfully");
-      user.token = undefined;
+      // Delete user (should send cookie)
+      const deleteResponse = await request.delete("/api-ship-3d/user/delete");
+      expect(deleteResponse.status()).toBe(200);
+      const deleteJson = await deleteResponse.json();
+      expect(deleteJson.error).toBeNull();
+      expect(deleteJson.message).toBe("User deleted successfully");
     });
   });
 }

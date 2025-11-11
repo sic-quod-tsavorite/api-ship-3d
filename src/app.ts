@@ -2,6 +2,7 @@ import express, { Application } from "express";
 import dotenvFlow from "dotenv-flow";
 import routes from "./routes";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import { testConnection } from "./repository/database";
 import { setupDocs } from "./util/documentation";
 
@@ -11,11 +12,14 @@ dotenvFlow.config();
 const app: Application = express();
 
 export function startServer(): void {
-  // cors first
+  // setup CORS policy
   setupCors();
 
   // json body parser
   app.use(express.json());
+
+  // cookie parser
+  app.use(cookieParser());
 
   // bind routes to the app
   app.use("/api-ship-3d", routes);
@@ -41,16 +45,10 @@ export function startServer(): void {
 function setupCors(): void {
   app.use(
     cors({
-      origin: "*", // Allow requests from any origin
+      origin: process.env.FRONTEND_URL, // Allow requests from the frontend
       // allow methods + headers + credentials
       methods: "GET,HEAD,PUT,OPTIONS,PATCH,POST,DELETE",
-      allowedHeaders: [
-        "auth-token",
-        "Origin",
-        "X-Requested-With",
-        "Content-Type",
-        "Accept",
-      ], // Allow specific headers
+      allowedHeaders: ["Origin", "X-Requested-With", "Content-Type", "Accept"], // Allow specific headers
       credentials: true,
     })
   );
