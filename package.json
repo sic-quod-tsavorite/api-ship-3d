@@ -1,7 +1,7 @@
 {
   "name": "api-ship-3d",
   "private": true,
-  "version": "0.3.1",
+  "version": "1.2.0",
   "type": "commonjs",
   "scripts": {
     "build": "rm -rf ./dist && tsc",
@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv-flow": "^4.1.0",
     "express": "^5.1.0",
@@ -37,6 +38,7 @@
     "@faker-js/faker": "^10.1.0",
     "@playwright/test": "^1.56.1",
     "@types/bcrypt": "^6.0.0",
+    "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.5",
     "@types/jsonwebtoken": "^9.0.10",
