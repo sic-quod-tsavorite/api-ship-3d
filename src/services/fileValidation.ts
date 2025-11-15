@@ -9,12 +9,12 @@ export async function isValidImage(filePath: string): Promise<boolean> {
     const buf = await fs.readFile(filePath);
     if (buf.length < 12) return false;
 
-    if (buf.slice(0, 4).equals(PNG_SIG)) return true;
-    if (buf.slice(0, 2).equals(JPEG_SIG_START)) return true;
-    if (buf.slice(0, 4).toString("ascii") === "GIF8") return true;
+    if (buf.subarray(0, 4).equals(PNG_SIG)) return true;
+    if (buf.subarray(0, 2).equals(JPEG_SIG_START)) return true;
+    if (buf.subarray(0, 4).toString("ascii") === "GIF8") return true;
     if (
-      buf.slice(0, 4).toString("ascii") === "RIFF" &&
-      buf.slice(8, 12).toString("ascii") === "WEBP"
+      buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+      buf.subarray(8, 12).toString("ascii") === "WEBP"
     )
       return true;
 
@@ -56,7 +56,7 @@ export async function isValidObject(
     } catch (_e) {
       if (ext === ".glb") {
         if (buf.length < 4) return false;
-        const magic = buf.slice(0, 4).toString("ascii");
+        const magic = buf.subarray(0, 4).toString("ascii");
         return magic === "glTF";
       }
       if (ext === ".gltf") {
