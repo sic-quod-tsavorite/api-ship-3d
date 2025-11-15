@@ -1,6 +1,7 @@
 import express, { Application } from "express";
 import dotenvFlow from "dotenv-flow";
 import routes from "./routes";
+import { uploadsPaths } from "./util/upload";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { testConnection } from "./repository/database";
@@ -17,6 +18,20 @@ export function startServer(): void {
 
   // json body parser
   app.use(express.json());
+
+  // Serve uploaded files (images and 3D objects) with safe headers
+  app.use(
+    "/api-ship-3d/uploads",
+    express.static(uploadsPaths.base, {
+      setHeaders: (res, _filePath) => {
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("X-Frame-Options", "DENY");
+        res.setHeader("Referrer-Policy", "no-referrer");
+        // Cache long-lived since filenames are unique/timestamped
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      },
+    })
+  );
 
   // cookie parser
   app.use(cookieParser());
