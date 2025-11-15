@@ -199,6 +199,7 @@ router.post(
     { name: "image", maxCount: 1 },
     { name: "object", maxCount: 1 },
   ]),
+  verifyToken,
   validateVessel,
   createVessel
 );
@@ -281,6 +282,7 @@ router.put(
     { name: "image", maxCount: 1 },
     { name: "object", maxCount: 1 },
   ]),
+  verifyToken,
   updateVessel
 );
 
@@ -303,6 +305,6 @@ router.put(
  *       404:
  *         description: Vessel not found
  */
-router.delete("/vessels/:id", deleteVessel);
+router.delete("/vessels/:id", verifyToken, deleteVessel);
 
 export default router;
