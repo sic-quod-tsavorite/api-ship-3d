@@ -1,5 +1,5 @@
 import { Schema, model } from "mongoose";
-import { User } from "../interfaces/user";
+import { User } from "../interfaces/userInterface";
 
 /**
  * Define the User schema for ts

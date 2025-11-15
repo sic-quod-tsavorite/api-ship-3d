@@ -6,7 +6,7 @@ import Joi, { ValidationResult } from "joi";
 
 // Project imports
 import { userModel } from "../models/userModel";
-import { User } from "../interfaces/user";
+import { User } from "../interfaces/userInterface";
 // Extend the Request interface to include a user property
 declare module "express-serve-static-core" {
   interface Request {
