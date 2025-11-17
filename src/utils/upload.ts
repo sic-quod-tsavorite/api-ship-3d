@@ -4,7 +4,7 @@ import fs from "fs";
 import crypto from "crypto";
 import { Request } from "express";
 
-const uploadsBase = path.resolve(__dirname, "..", "..", "uploads");
+const uploadsBase = path.resolve(__dirname, "..", "uploads");
 const imagesDir = path.join(uploadsBase, "images");
 const objectsDir = path.join(uploadsBase, "objects");
 
@@ -34,8 +34,8 @@ function fileFilter(
   const ext = path.extname(file.originalname).toLowerCase();
   const mime = file.mimetype;
   if (file.fieldname === "image") {
-    const allowedExt = [".png", ".jpg", ".jpeg", ".webp", ".gif"];
-    const allowedMime = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+    const allowedExt = [".png", ".jpg", ".jpeg", ".webp"];
+    const allowedMime = ["image/png", "image/jpeg", "image/webp"];
     if (allowedExt.includes(ext) && allowedMime.includes(mime))
       return cb(null, true);
     return cb(new Error("Invalid image file type or mime"));
