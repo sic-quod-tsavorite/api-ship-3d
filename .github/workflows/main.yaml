@@ -42,9 +42,15 @@ jobs:
           touch .env.test
           echo "${{secrets.TEST_DB}}" >> .env.test
 
-      - name: NPM install, check lint, build and test
+      - name: NPM install
         run: |
           npm install
+      - name: Check lint
+        run: |
           npm run lint
+      - name: Run tests
+        run: |
           npm run test
+      - name: Build
+        run: |
           npm run build
