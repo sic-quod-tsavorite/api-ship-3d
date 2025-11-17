@@ -1,23 +1,16 @@
 // imports
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
-import Joi, { ValidationResult } from "joi";
 
 // Project imports
 import { userModel } from "../models/userModel";
 import { User } from "../interfaces/userInterface";
-// Extend the Request interface to include a user property
-declare module "express-serve-static-core" {
-  interface Request {
-    user?: {
-      id: string;
-      name: string;
-      email: string;
-    };
-  }
-}
 import { connect, disconnect } from "../repository/database";
+import {
+  validateUserRegistrationInfo,
+  validateUserLoginInfo,
+} from "../middlewares/authValidator";
 
 /**
  * Register a new user
@@ -158,45 +151,6 @@ export function logoutUser(req: Request, res: Response): void {
 }
 
 /**
- * Middleware logic to verify the client jwt token
- * @param req
- * @param res
- * @param next
- */
-export function verifyToken(
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void {
-  const token = req.cookies["auth-token"] as string;
-
-  if (!token) {
-    res.status(401).json({ error: "Access denied" });
-    return;
-  }
-
-  try {
-    const payload = jwt.verify(token, process.env.TOKEN_SECRET as string);
-
-    if (typeof payload === "object") {
-      req.user = {
-        id: String(payload.id ?? ""),
-        name: String(payload.name ?? ""),
-        email: String(payload.email ?? ""),
-      };
-      next();
-      return;
-    }
-
-    res.status(400).json({ error: "Invalid token payload" });
-  } catch (err) {
-    res
-      .status(400)
-      .json({ error: "Invalid token. Error: " + (err as Error).message });
-  }
-}
-
-/**
  * Check if user is authenticated
  * @param req
  * @param res
@@ -237,50 +191,4 @@ export async function deleteUser(req: Request, res: Response): Promise<void> {
   } finally {
     await disconnect();
   }
-}
-
-/**
- * Validate user registration info (name, email, password)
- * @param data
- * @returns
- */
-export function validateUserRegistrationInfo(data: User): ValidationResult {
-  const schema = Joi.object({
-    name: Joi.string().min(6).max(100).required(),
-    email: Joi.string()
-      .email()
-      .min(6)
-      .max(254)
-      .required()
-      .pattern(new RegExp("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")),
-    password: Joi.string()
-      .min(8)
-      .max(70)
-      .required()
-      .pattern(new RegExp("^(?=.*[a-z])"))
-      .pattern(new RegExp("^(?=.*[A-Z])"))
-      .pattern(new RegExp("^(?=.*[0-9])"))
-      .pattern(new RegExp(`^(?=.*[!@#$%^&'*(),.?":{}|<>½§¾£€¥+~;=\`_\\-])`)),
-  });
-
-  return schema.validate(data);
-}
-
-/**
- * Validate user login info (email, password)
- * @param data
- * @returns
- */
-export function validateUserLoginInfo(data: User): ValidationResult {
-  const schema = Joi.object({
-    email: Joi.string()
-      .email()
-      .min(6)
-      .max(254)
-      .required()
-      .pattern(new RegExp("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")),
-    password: Joi.string().min(8).max(70).required(),
-  });
-
-  return schema.validate(data);
 }
