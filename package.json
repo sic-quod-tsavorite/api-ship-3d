@@ -1,13 +1,14 @@
 {
   "name": "api-ship-3d",
   "private": true,
-  "version": "1.3.1",
+  "version": "1.3.2",
   "type": "commonjs",
   "scripts": {
     "build": "rm -rf ./dist && tsc",
     "start-dev": "cross-env NODE_ENV=development npx nodemon",
     "start-test": "cross-env NODE_ENV=test npx ts-node ./src/index.ts",
     "start-prod": "cross-env NODE_ENV=production npx ts-node ./src/index.ts",
+    "preview": "cross-env NODE_ENV=development node -r dotenv-flow/config dist/index.js",
     "lint": "eslint src --fix",
     "test": "npx playwright test --reporter=list",
     "testdb": "cross-env NODE_ENV=test npx ts-node ./src/index.ts"
