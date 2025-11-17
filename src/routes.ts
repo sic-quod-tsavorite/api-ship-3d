@@ -4,11 +4,11 @@ import {
   loginUser,
   registerUser,
   deleteUser,
-  verifyToken,
   logoutUser,
   checkAuth,
 } from "./controllers/authController";
-import { upload } from "./util/upload";
+import { verifyToken } from "./middlewares/authMiddleware";
+import { upload } from "./utils/upload";
 import {
   createVessel,
   listVessels,
@@ -16,7 +16,7 @@ import {
   updateVessel,
   deleteVessel,
 } from "./controllers/vesselController";
-import { validateVessel } from "./controllers/vesselValidator";
+import { validateVessel } from "./middlewares/vesselValidator";
 
 const router: Router = Router();
 

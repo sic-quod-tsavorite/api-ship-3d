@@ -4,7 +4,7 @@ import path from "path";
 import { isValidImage, isValidObject } from "../services/fileValidation";
 import { vesselModel } from "../models/vesselModel";
 import { connect, disconnect } from "../repository/database";
-import { uploadsPaths } from "../util/upload";
+import { uploadsPaths } from "../utils/upload";
 import type { VesselUpdate, VesselBody } from "../interfaces/vesselInterface";
 
 // size limits enforced server-side

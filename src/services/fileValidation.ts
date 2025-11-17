@@ -11,7 +11,6 @@ export async function isValidImage(filePath: string): Promise<boolean> {
 
     if (buf.subarray(0, 4).equals(PNG_SIG)) return true;
     if (buf.subarray(0, 2).equals(JPEG_SIG_START)) return true;
-    if (buf.subarray(0, 4).toString("ascii") === "GIF8") return true;
     if (
       buf.subarray(0, 4).toString("ascii") === "RIFF" &&
       buf.subarray(8, 12).toString("ascii") === "WEBP"

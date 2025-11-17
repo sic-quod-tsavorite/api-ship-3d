@@ -1,11 +1,11 @@
 import express, { Application } from "express";
 import dotenvFlow from "dotenv-flow";
 import routes from "./routes";
-import { uploadsPaths } from "./util/upload";
+import { uploadsPaths } from "./utils/upload";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { testConnection } from "./repository/database";
-import { setupDocs } from "./util/documentation";
+import { setupDocs } from "./utils/documentation";
 
 dotenvFlow.config();
 
