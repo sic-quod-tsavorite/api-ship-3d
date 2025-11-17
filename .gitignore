@@ -9,10 +9,10 @@ playwright-report
 
 test-results
 
-uploads/images/*
-uploads/objects/*
-!uploads/images/images_gets_uploaded_here.txt
-!uploads/objects/objects_gets_uploaded_here.txt
+src/uploads/images/*
+src/uploads/objects/*
+!src/uploads/images/images_gets_uploaded_here.txt
+!src/uploads/objects/objects_gets_uploaded_here.txt
 
 # Playwright
 /playwright-report/
