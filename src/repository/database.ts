@@ -7,7 +7,7 @@ export async function testConnection(): Promise<void> {
   try {
     await connect();
     await disconnect();
-    console.warn("Database connection test successful");
+    // console.log("Database connection test successful");
   } catch (error) {
     console.error("Error testing connection to database: ", error);
   }
@@ -24,7 +24,7 @@ export async function connect(): Promise<void> {
 
     if (mongoose.connection.db) {
       await mongoose.connection.db.admin().command({ ping: 1 });
-      console.warn("Database connection successful");
+      // console.log("Database connection successful");
     } else {
       throw new Error("Database connection failed");
     }
@@ -37,7 +37,7 @@ export async function connect(): Promise<void> {
 export async function disconnect(): Promise<void> {
   try {
     await mongoose.disconnect();
-    console.warn("Database disconnected");
+    // console.log("Database disconnected");
   } catch (error) {
     console.error("Error disconnecting from database: ", error);
   }
