@@ -45,6 +45,9 @@ jobs:
       - name: NPM install
         run: |
           npm install
+      - name: Security Audit
+        run: |
+          npm audit --audit-level=high
       - name: Check lint
         run: |
           npm run lint
