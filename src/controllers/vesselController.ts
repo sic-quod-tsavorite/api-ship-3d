@@ -100,8 +100,8 @@ export async function createVessel(req: Request, res: Response): Promise<void> {
       if (files?.object && files.object.length > 0) {
         fs.unlink(files.object[0].path, () => {});
       }
-    } catch (cleanupErr) {
-      console.warn("Failed to cleanup uploaded files:", cleanupErr);
+    } catch (_cleanupErr) {
+      // console.log("Failed to cleanup uploaded files:", _cleanupErr);
     }
 
     res.status(500).json({
@@ -220,11 +220,11 @@ export async function updateVessel(req: Request, res: Response): Promise<void> {
         fs.unlink(files.image[0].path, () => {});
       if (files?.object && files.object.length > 0)
         fs.unlink(files.object[0].path, () => {});
-    } catch (cleanupErr) {
-      console.warn(
+    } catch (_cleanupErr) {
+      /* console.log(
         "Failed to cleanup uploaded files on update error:",
-        cleanupErr
-      );
+        _cleanupErr
+      );*/
     }
     res
       .status(500)
@@ -246,13 +246,13 @@ export async function deleteVessel(req: Request, res: Response): Promise<void> {
     const objectPath = filePathFromUrl(deleted.object);
     try {
       if (imagePath && fs.existsSync(imagePath)) fs.unlinkSync(imagePath);
-    } catch (e) {
-      console.warn("Failed to delete image file:", e);
+    } catch (_e) {
+      // console.log("Failed to delete image file:", _e);
     }
     try {
       if (objectPath && fs.existsSync(objectPath)) fs.unlinkSync(objectPath);
-    } catch (e) {
-      console.warn("Failed to delete object file:", e);
+    } catch (_e) {
+      // console.log("Failed to delete object file:", _e);
     }
 
     res.status(200).json({ error: null, message: "Vessel deleted" });

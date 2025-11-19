@@ -18,8 +18,8 @@ export async function isValidImage(filePath: string): Promise<boolean> {
       return true;
 
     return false;
-  } catch (e) {
-    console.warn("Image validation failed:", e);
+  } catch (_e) {
+    // console.log("Image validation failed:", _e);
     return false;
   }
 }
@@ -50,7 +50,7 @@ export async function isValidObject(
         return true;
       }
 
-      console.warn("gltf-validator reported issues:", report?.issues);
+      // console.log("gltf-validator reported issues:", report?.issues);
       return false;
     } catch (_e) {
       if (ext === ".glb") {
@@ -75,8 +75,8 @@ export async function isValidObject(
       }
       return false;
     }
-  } catch (e) {
-    console.warn("Object validation failed:", e);
+  } catch (_e) {
+    // console.log("Object validation failed:", _e);
     return false;
   }
 }
