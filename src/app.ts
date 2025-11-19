@@ -4,8 +4,9 @@ import routes from "./routes";
 import { uploadsPaths } from "./utils/upload";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import { testConnection } from "./repository/database";
+import { testConnection, disconnect } from "./repository/database";
 import { setupDocs } from "./utils/documentation";
+import type { Server } from "http";
 
 dotenvFlow.config();
 
@@ -49,9 +50,28 @@ export function startServer(): void {
 
   // start the server and get port from .env
   const PORT: number = parseInt(process.env.PORT as string);
-  app.listen(PORT, function (): void {
+  const server: Server = app.listen(PORT, function (): void {
     console.warn("Server is running");
   });
+
+  // Shutdown handlers
+  const shutdown = async (signal: string): Promise<void> => {
+    console.warn(`${signal} received, closing server...`);
+
+    // Stop accepting new connections
+    server.close(() => {
+      console.warn("HTTP server closed");
+    });
+
+    // Close database connection
+    await disconnect();
+
+    console.warn("Shutdown complete");
+    process.exit(0);
+  };
+
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
 }
 
 /**
