@@ -13,7 +13,6 @@ jobs:
       matrix:
         node-version: [22.x, 24.x] # Test on LTS: Jod & Krypton
         mongodb-version: ["6.0", "latest"]
-      max-parallel: 1
 
     steps:
       - name: Checkout
