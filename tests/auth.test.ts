@@ -2,17 +2,29 @@ import { test, expect } from "@playwright/test";
 import { faker } from "@faker-js/faker";
 
 export default function auth() {
+  // Generate unique user per worker/browser using test info
   let user: {
     name: string;
     email: string;
     password: string;
-  } = {
-    name: faker.person.fullName(),
-    email: faker.internet.email(),
-    password: "Password123!",
   };
 
-  // Test for user registration
+  test.beforeAll(async ({}, testInfo) => {
+    const projectName = testInfo.project.name
+      .replace(/\s+/g, "-")
+      .toLowerCase(); // sanitize project name
+    const timestamp = Date.now();
+    const randomId = Math.random().toString(36).substring(7);
+    // Add process.hrtime for extra uniqueness
+    const nanoTime = process.hrtime()[1];
+
+    user = {
+      name: faker.person.fullName(),
+      email: `testuser-${projectName}-${timestamp}-${nanoTime}-${randomId}@example.com`,
+      password: "Password123!",
+    };
+  });
+
   test.describe("User Registration", () => {
     // Test case: should fail with an invalid email
     test("should fail with an invalid email", async ({ request }) => {
