@@ -6,7 +6,7 @@ import bcrypt from "bcrypt";
 // Project imports
 import { userModel } from "../models/userModel";
 import { User } from "../interfaces/userInterface";
-import { connect, disconnect } from "../repository/database";
+import { connect } from "../repository/database";
 import {
   validateUserRegistrationInfo,
   validateUserLoginInfo,
@@ -58,8 +58,6 @@ export async function registerUser(req: Request, res: Response): Promise<void> {
     res
       .status(500)
       .send("Error registering user. Error: " + (err as Error).message);
-  } finally {
-    await disconnect();
   }
 }
 
@@ -136,8 +134,6 @@ export async function loginUser(req: Request, res: Response): Promise<void> {
     res
       .status(500)
       .send("Error logging in user. Error: " + (err as Error).message);
-  } finally {
-    await disconnect();
   }
 }
 
@@ -188,7 +184,5 @@ export async function deleteUser(req: Request, res: Response): Promise<void> {
     res
       .status(500)
       .send("Error deleting user. Error: " + (err as Error).message);
-  } finally {
-    await disconnect();
   }
 }

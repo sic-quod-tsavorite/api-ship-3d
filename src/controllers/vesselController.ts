@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import { isValidImage, isValidObject } from "../services/fileValidation";
 import { vesselModel } from "../models/vesselModel";
-import { connect, disconnect } from "../repository/database";
+import { connect } from "../repository/database";
 import { uploadsPaths } from "../utils/upload";
 import type { VesselUpdate, VesselBody } from "../interfaces/vesselInterface";
 
@@ -107,8 +107,6 @@ export async function createVessel(req: Request, res: Response): Promise<void> {
     res.status(500).json({
       error: error instanceof Error ? error.message : "Internal error",
     });
-  } finally {
-    await disconnect();
   }
 }
 
@@ -130,8 +128,6 @@ export async function listVessels(req: Request, res: Response): Promise<void> {
     res
       .status(500)
       .json({ error: err instanceof Error ? err.message : "Internal error" });
-  } finally {
-    await disconnect();
   }
 }
 
@@ -150,8 +146,6 @@ export async function getVessel(req: Request, res: Response): Promise<void> {
     res
       .status(500)
       .json({ error: err instanceof Error ? err.message : "Internal error" });
-  } finally {
-    await disconnect();
   }
 }
 
@@ -235,8 +229,6 @@ export async function updateVessel(req: Request, res: Response): Promise<void> {
     res
       .status(500)
       .json({ error: err instanceof Error ? err.message : "Internal error" });
-  } finally {
-    await disconnect();
   }
 }
 
@@ -269,7 +261,5 @@ export async function deleteVessel(req: Request, res: Response): Promise<void> {
     res
       .status(500)
       .json({ error: err instanceof Error ? err.message : "Internal error" });
-  } finally {
-    await disconnect();
   }
 }
