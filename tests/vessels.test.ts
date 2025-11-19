@@ -134,47 +134,113 @@ export default function vessels() {
       const fetchedVessel = await getResponse.json();
       expect(fetchedVessel._id).toBe(createdVesselId);
 
-    test("update vessel name and description", async ({ request }) => {
+      // UPDATE vessel (this should delete old files and upload new ones)
       const updated = {
         name: `${vessel.name} Updated`,
         description: `${vessel.description} Updated`,
       };
 
-      // ensure logged in for this test
-      await request.post("/api-ship-3d/user/login", {
-        data: { email: user.email, password: user.password },
-      });
-      const response = await request.put(
+      const newImageBuffer = fs.readFileSync(
+        path.join(testFilesDir, "image_test.png")
+      );
+      const newObjectBuffer = fs.readFileSync(
+        path.join(testFilesDir, "object_test.glb")
+      );
+
+      const updateResponse = await request.put(
         `/api-ship-3d/vessels/${createdVesselId}`,
         {
-          multipart: updated,
+          multipart: {
+            ...updated,
+            image: {
+              name: "image_updated.png",
+              mimeType: "image/png",
+              buffer: newImageBuffer,
+            },
+            object: {
+              name: "object_updated.glb",
+              mimeType: "model/gltf-binary",
+              buffer: newObjectBuffer,
+            },
+          },
         }
       );
-      expect(response.status()).toBe(200);
-      const json = await response.json();
-      expect(json.name).toBe(updated.name);
-      expect(json.description).toBe(updated.description);
-    });
+      expect(updateResponse.status()).toBe(200);
+      const updatedVessel = await updateResponse.json();
+      expect(updatedVessel.name).toBe(updated.name);
+      expect(updatedVessel.description).toBe(updated.description);
 
-    test("delete vessel", async ({ request }) => {
-      // ensure logged in for this test
-      await request.post("/api-ship-3d/user/login", {
-        data: { email: user.email, password: user.password },
-      });
-      const response = await request.delete(
+      // VERIFY old files are deleted - the old image and object URLs should now return 404
+      const oldImageUrl = createdVessel.image.replace(
+        /^.*\/api-ship-3d/,
+        "/api-ship-3d"
+      );
+      const oldObjectUrl = createdVessel.object.replace(
+        /^.*\/api-ship-3d/,
+        "/api-ship-3d"
+      );
+
+      const oldImageResponse = await request.get(oldImageUrl);
+      expect(oldImageResponse.status()).toBe(404);
+
+      const oldObjectResponse = await request.get(oldObjectUrl);
+      expect(oldObjectResponse.status()).toBe(404);
+
+      // VERIFY new files exist
+      const newImageUrl = updatedVessel.image.replace(
+        /^.*\/api-ship-3d/,
+        "/api-ship-3d"
+      );
+      const newObjectUrl = updatedVessel.object.replace(
+        /^.*\/api-ship-3d/,
+        "/api-ship-3d"
+      );
+
+      const newImageResponse = await request.get(newImageUrl);
+      expect(newImageResponse.status()).toBe(200);
+
+      const newObjectResponse = await request.get(newObjectUrl);
+      expect(newObjectResponse.status()).toBe(200);
+
+      // DELETE vessel (this should also delete the associated image and object files)
+      const deleteResponse = await request.delete(
         `/api-ship-3d/vessels/${createdVesselId}`
       );
-      expect(response.status()).toBe(200);
-      const json = await response.json();
-      expect(json.error).toBeNull();
-      expect(json.message).toBe("Vessel deleted");
-    });
+      expect(deleteResponse.status()).toBe(200);
+      const deleteJson = await deleteResponse.json();
+      expect(deleteJson.error).toBeNull();
+      expect(deleteJson.message).toBe("Vessel deleted");
 
-    test("get deleted vessel returns 404", async ({ request }) => {
-      const response = await request.get(
+      // VERIFY deletion
+      const get404Response = await request.get(
         `/api-ship-3d/vessels/${createdVesselId}`
       );
-      expect(response.status()).toBe(404);
+      expect(get404Response.status()).toBe(404);
+
+      // VERIFY files are deleted - attempting to access them should fail
+      const imageUrl = createdVessel.image.replace(
+        /^.*\/api-ship-3d/,
+        "/api-ship-3d"
+      );
+      const objectUrl = createdVessel.object.replace(
+        /^.*\/api-ship-3d/,
+        "/api-ship-3d"
+      );
+
+      const imageResponse = await request.get(imageUrl);
+      expect(imageResponse.status()).toBe(404);
+
+      const objectResponse = await request.get(objectUrl);
+      expect(objectResponse.status()).toBe(404);
+
+      // DELETE test user (cleanup)
+      const deleteUserResponse = await request.delete(
+        "/api-ship-3d/user/delete"
+      );
+      expect(deleteUserResponse.status()).toBe(200);
+      const deleteUserJson = await deleteUserResponse.json();
+      expect(deleteUserJson.error).toBeNull();
+      expect(deleteUserJson.message).toBe("User deleted successfully");
     });
   });
 }
