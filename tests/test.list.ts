@@ -1,7 +1,5 @@
 process.env.NODE_ENV = "test";
 
-import mongoose from "mongoose";
-
 import { test } from "@playwright/test";
 import health from "./health.test";
 import auth from "./auth.test";
