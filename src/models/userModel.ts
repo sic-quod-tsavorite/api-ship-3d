@@ -1,4 +1,7 @@
+// Imports
 import { Schema, model } from "mongoose";
+
+// Project imports
 import { User } from "../interfaces/userInterface";
 
 /**

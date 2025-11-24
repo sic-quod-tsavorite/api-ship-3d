@@ -1,4 +1,7 @@
+// Imports
 import { Schema, model } from "mongoose";
+
+// Project imports
 import { Vessel } from "../interfaces/vesselInterface";
 
 const vesselSchema = new Schema<Vessel>({

@@ -1,6 +1,9 @@
+// Imports
 import { Request, Response } from "express";
 import fs from "fs";
 import path from "path";
+
+// Project imports
 import { isValidImage, isValidObject } from "../services/fileValidation";
 import { vesselModel } from "../models/vesselModel";
 import { connect } from "../repository/database";

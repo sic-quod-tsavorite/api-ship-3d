@@ -1,12 +1,15 @@
+// Imports
 import express, { Application } from "express";
 import dotenvFlow from "dotenv-flow";
-import routes from "./routes";
-import { uploadsPaths } from "./utils/upload";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import type { Server } from "http";
+
+// Project imports
+import routes from "./routes";
+import { uploadsPaths } from "./utils/upload";
 import { testConnection, disconnect } from "./repository/database";
 import { setupDocs } from "./utils/documentation";
-import type { Server } from "http";
 
 dotenvFlow.config();
 

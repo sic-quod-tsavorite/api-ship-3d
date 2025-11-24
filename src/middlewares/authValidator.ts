@@ -1,4 +1,7 @@
+// Imports
 import Joi, { ValidationResult } from "joi";
+
+// Project imports
 import { User } from "../interfaces/userInterface";
 
 /**

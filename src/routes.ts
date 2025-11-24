@@ -1,5 +1,7 @@
+// Imports
 import { Router, Request, Response } from "express";
 
+// Project imports
 import {
   loginUser,
   registerUser,
