@@ -2,7 +2,10 @@
 import { test, expect } from "@playwright/test";
 import { faker } from "@faker-js/faker";
 
-export default function auth() {
+// Project imports
+import { ApiResponse } from "./test.list";
+
+export default function auth(): void {
   // Generate unique user per worker/browser using test info
   let user: {
     name: string;
@@ -10,7 +13,7 @@ export default function auth() {
     password: string;
   };
 
-  test.beforeAll(async ({}, testInfo) => {
+  test.beforeAll(({}, testInfo) => {
     const projectName = testInfo.project.name
       .replace(/\s+/g, "-")
       .toLowerCase(); // sanitize project name
@@ -37,7 +40,7 @@ export default function auth() {
         },
       });
       expect(response.status()).toBe(400);
-      const json = await response.json();
+      const json = (await response.json()) as ApiResponse;
       expect(json).toContain('"email" must be a valid email');
     });
 
@@ -99,7 +102,7 @@ export default function auth() {
         data: user,
       });
       expect(response.status()).toBe(200);
-      const json = await response.json();
+      const json = (await response.json()) as ApiResponse;
       expect(json.error).toBeNull();
       expect(json.data).toBeDefined();
     });
@@ -112,7 +115,7 @@ export default function auth() {
         data: user,
       });
       expect(response.status()).toBe(400);
-      const json = await response.json();
+      const json = (await response.json()) as ApiResponse;
       expect(json.error).toBe("Email already exists");
     });
   });
@@ -128,7 +131,7 @@ export default function auth() {
         },
       });
       expect(response.status()).toBe(400);
-      const json = await response.json();
+      const json = (await response.json()) as ApiResponse;
       expect(json.error).toBe("Email or password is incorrect");
     });
 
@@ -141,7 +144,7 @@ export default function auth() {
         },
       });
       expect(response.status()).toBe(400);
-      const json = await response.json();
+      const json = (await response.json()) as ApiResponse;
       expect(json.error).toBe("Email or password is incorrect");
     });
 
@@ -154,13 +157,13 @@ export default function auth() {
         data: { email: user.email, password: user.password },
       });
       expect(loginResponse.status()).toBe(200);
-      const loginJson = await loginResponse.json();
+      const loginJson = (await loginResponse.json()) as ApiResponse;
       expect(loginJson.error).toBeNull();
 
       // Delete user (should send cookie)
       const deleteResponse = await request.delete("/api-ship-3d/user/delete");
       expect(deleteResponse.status()).toBe(200);
-      const deleteJson = await deleteResponse.json();
+      const deleteJson = (await deleteResponse.json()) as ApiResponse;
       expect(deleteJson.error).toBeNull();
       expect(deleteJson.message).toBe("User deleted successfully");
     });

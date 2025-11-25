@@ -4,7 +4,18 @@ import { faker } from "@faker-js/faker";
 import fs from "fs";
 import path from "path";
 
-export default function vessels() {
+// Project imports
+import { ApiResponse } from "./test.list";
+
+type TestVessel = {
+  _id: string;
+  name: string;
+  description: string;
+  image: string;
+  object: string;
+};
+
+export default function vessels(): void {
   let user: {
     name: string;
     email: string;
@@ -108,20 +119,20 @@ export default function vessels() {
       });
 
       expect([200, 201]).toContain(createResponse.status());
-      const createdVessel = await createResponse.json();
+      const createdVessel = (await createResponse.json()) as TestVessel;
       expect(createdVessel._id).toBeTruthy();
       expect(createdVessel.name).toBe(vessel.name);
       expect(createdVessel.description).toBe(vessel.description);
       expect(typeof createdVessel.image).toBe("string");
       expect(typeof createdVessel.object).toBe("string");
-      const createdVesselId = createdVessel._id as string;
+      const createdVesselId = createdVessel._id;
 
       // LIST vessels
       const listResponse = await request.get("/api-ship-3d/vessels");
       expect(listResponse.status()).toBe(200);
-      const vessels = await listResponse.json();
+      const vessels = (await listResponse.json()) as TestVessel[];
       expect(Array.isArray(vessels)).toBe(true);
-      const found = vessels.find((v: any) => v._id === createdVesselId);
+      const found = vessels.find((v) => v._id === createdVesselId);
       expect(found).toBeTruthy();
 
       // Small delay to ensure MongoDB write consistency
@@ -132,7 +143,7 @@ export default function vessels() {
         `/api-ship-3d/vessels/${createdVesselId}`
       );
       expect(getResponse.status()).toBe(200);
-      const fetchedVessel = await getResponse.json();
+      const fetchedVessel = (await getResponse.json()) as TestVessel;
       expect(fetchedVessel._id).toBe(createdVesselId);
 
       // UPDATE vessel (this should delete old files and upload new ones)
@@ -167,7 +178,7 @@ export default function vessels() {
         }
       );
       expect(updateResponse.status()).toBe(200);
-      const updatedVessel = await updateResponse.json();
+      const updatedVessel = (await updateResponse.json()) as TestVessel;
       expect(updatedVessel.name).toBe(updated.name);
       expect(updatedVessel.description).toBe(updated.description);
 
@@ -208,7 +219,7 @@ export default function vessels() {
         `/api-ship-3d/vessels/${createdVesselId}`
       );
       expect(deleteResponse.status()).toBe(200);
-      const deleteJson = await deleteResponse.json();
+      const deleteJson = (await deleteResponse.json()) as ApiResponse;
       expect(deleteJson.error).toBeNull();
       expect(deleteJson.message).toBe("Vessel deleted");
 
@@ -239,7 +250,7 @@ export default function vessels() {
         "/api-ship-3d/user/delete"
       );
       expect(deleteUserResponse.status()).toBe(200);
-      const deleteUserJson = await deleteUserResponse.json();
+      const deleteUserJson = (await deleteUserResponse.json()) as ApiResponse;
       expect(deleteUserJson.error).toBeNull();
       expect(deleteUserJson.message).toBe("User deleted successfully");
     });
