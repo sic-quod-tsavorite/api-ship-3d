@@ -74,7 +74,7 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: "npm run testdb",
+    command: "cross-env NODE_ENV=test npx ts-node ./src/index.ts",
     url: "http://localhost:4000/api-ship-3d",
     reuseExistingServer: false,
   },
