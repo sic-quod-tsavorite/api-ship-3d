@@ -8,6 +8,7 @@ import {
   deleteUser,
   logoutUser,
   checkAuth,
+  updatePassword,
 } from "./controllers/authController";
 import { verifyToken } from "./middlewares/authMiddleware";
 import { upload } from "./utils/upload";
@@ -77,7 +78,7 @@ router.get("/", (req: Request, res: Response) => {
  *                 error:
  *                   type: string
  */
-router.post("/user/register", registerUser);
+router.post("/user/register", verifyToken, registerUser);
 
 /**
  * @swagger
@@ -162,6 +163,69 @@ router.get("/user/check-auth", verifyToken, checkAuth);
  *         description: User not found
  */
 router.delete("/user/delete", verifyToken, deleteUser);
+
+/**
+ * @swagger
+ * /user/update-password:
+ *   put:
+ *     tags:
+ *       - User Routes
+ *     summary: Update user password
+ *     description: Updates the authenticated user's password
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - currentPassword
+ *               - newPassword
+ *             properties:
+ *               currentPassword:
+ *                 type: string
+ *                 format: password
+ *                 minLength: 8
+ *                 maxLength: 70
+ *               newPassword:
+ *                 type: string
+ *                 format: password
+ *                 minLength: 8
+ *                 maxLength: 70
+ *           examples:
+ *             sample:
+ *               value:
+ *                 currentPassword: "OldP@ssw0rd123"
+ *                 newPassword: "NewP@ssw0rd456"
+ *     responses:
+ *       200:
+ *         description: Password updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: null
+ *                 message:
+ *                   type: string
+ *       400:
+ *         description: Validation error or incorrect current password
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: User not found
+ */
+router.put("/user/update-password", verifyToken, updatePassword);
 
 // Vessel routes
 /**
