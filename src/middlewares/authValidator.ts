@@ -49,3 +49,27 @@ export function validateUserLoginInfo(data: User): ValidationResult {
 
   return schema.validate(data);
 }
+
+/**
+ * Validate password update info (currentPassword, newPassword)
+ * @param data
+ * @returns
+ */
+export function validatePasswordUpdate(data: {
+  currentPassword: string;
+  newPassword: string;
+}): ValidationResult {
+  const schema = Joi.object({
+    currentPassword: Joi.string().min(8).max(70).required(),
+    newPassword: Joi.string()
+      .min(8)
+      .max(70)
+      .required()
+      .pattern(new RegExp("^(?=.*[a-z])"))
+      .pattern(new RegExp("^(?=.*[A-Z])"))
+      .pattern(new RegExp("^(?=.*[0-9])"))
+      .pattern(new RegExp(`^(?=.*[!@#$%^&'*(),.?":{}|<>½§¾£€¥+~;=\`_\\-])`)),
+  });
+
+  return schema.validate(data);
+}
