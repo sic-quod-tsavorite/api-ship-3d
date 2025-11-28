@@ -10,6 +10,7 @@ import { connect } from "../repository/database";
 import {
   validateUserRegistrationInfo,
   validateUserLoginInfo,
+  validatePasswordUpdate,
 } from "../middlewares/authValidator";
 
 /**
@@ -184,5 +185,86 @@ export async function deleteUser(req: Request, res: Response): Promise<void> {
     res
       .status(500)
       .send("Error deleting user. Error: " + (err as Error).message);
+  }
+}
+
+/**
+ * Update user password
+ * @param req
+ * @param res
+ * @returns
+ */
+export async function updatePassword(
+  req: Request,
+  res: Response
+): Promise<void> {
+  try {
+    if (!req.user?.id) {
+      res
+        .status(401)
+        .json({ error: "Unauthorized: User ID not found in token" });
+      return;
+    }
+
+    const { currentPassword, newPassword } = req.body as {
+      currentPassword: string;
+      newPassword: string;
+    };
+
+    // Validate password update info
+    const { error } = validatePasswordUpdate({ currentPassword, newPassword });
+
+    if (error) {
+      res.status(400).json({ error: error.details[0].message });
+      return;
+    }
+
+    const userId = req.user.id;
+    await connect();
+
+    // Find the user
+    const userFromDb = await userModel.findById(userId);
+
+    if (!userFromDb) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+
+    // Verify current password
+    const validPassword = await bcrypt.compare(
+      currentPassword,
+      userFromDb.password
+    );
+
+    if (!validPassword) {
+      res.status(400).json({ error: "Current password is incorrect" });
+      return;
+    }
+
+    // Check if new password is same as current password
+    const samePassword = await bcrypt.compare(newPassword, userFromDb.password);
+
+    if (samePassword) {
+      res.status(400).json({
+        error: "New password must be different from current password",
+      });
+      return;
+    }
+
+    // Hash the new password
+    const salt = await bcrypt.genSalt(12);
+    const newPasswordHashed = await bcrypt.hash(newPassword, salt);
+
+    // Update the password
+    userFromDb.password = newPasswordHashed;
+    await userFromDb.save();
+
+    res
+      .status(200)
+      .json({ error: null, message: "Password updated successfully" });
+  } catch (err) {
+    res
+      .status(500)
+      .send("Error updating password. Error: " + (err as Error).message);
   }
 }
