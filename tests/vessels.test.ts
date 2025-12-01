@@ -16,10 +16,17 @@ type TestVessel = {
 };
 
 export default function vessels(): void {
-  let user: {
+  // Worker-specific super user credentials (to avoid parallel conflicts)
+  let superUser: {
+    email: string;
+    password: string;
+  };
+
+  let admin: {
     name: string;
     email: string;
     password: string;
+    id?: string;
   };
 
   let vessel: {
@@ -37,7 +44,21 @@ export default function vessels(): void {
       const randomId = Math.random().toString(36).substring(7);
       const nanoTime = process.hrtime()[1];
 
-      user = {
+      // Use project-specific super admin to avoid parallel conflicts
+      // Hash the project name to get a consistent identifier
+      const projectHash = testInfo.project.name
+        .split("")
+        .reduce(
+          (hash, char) => ((hash << 5) - hash + char.charCodeAt(0)) | 0,
+          0
+        );
+      const superId = Math.abs(projectHash) % 7; // Map to 0-6 range
+      superUser = {
+        email: `super-worker-${superId}@example.com`,
+        password: "Super123!",
+      };
+
+      admin = {
         name: faker.person.fullName(),
         email: `vesseluser-${projectName}-${timestamp}-${nanoTime}-${randomId}@example.com`,
         password: "Password123!",
@@ -48,10 +69,25 @@ export default function vessels(): void {
         description: faker.lorem.sentence(),
       };
 
+      // Login as super admin to create the test user
+      await request.post("/api-ship-3d/user/login", {
+        data: { email: superUser.email, password: superUser.password },
+      });
+
       const reg = await request.post("/api-ship-3d/user/register", {
-        data: user,
+        data: {
+          name: admin.name,
+          email: admin.email,
+          password: admin.password,
+          role: "admin",
+        },
       });
       expect(reg.status()).toBe(200);
+      const regJson = (await reg.json()) as ApiResponse;
+      admin.id = String(regJson.data);
+
+      // Logout super admin
+      await request.post("/api-ship-3d/user/logout");
 
       // Small delay to ensure DB write completes
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -72,7 +108,7 @@ export default function vessels(): void {
     }) => {
       // ensure logged in for this test
       await request.post("/api-ship-3d/user/login", {
-        data: { email: user.email, password: user.password },
+        data: { email: admin.email, password: admin.password },
       });
       const response = await request.post("/api-ship-3d/vessels", {
         multipart: {
@@ -94,9 +130,9 @@ export default function vessels(): void {
         path.join(testFilesDir, "object_test.glb")
       );
 
-      // LOGIN user
+      // LOGIN regular admin user
       const loginResponse = await request.post("/api-ship-3d/user/login", {
-        data: { email: user.email, password: user.password },
+        data: { email: admin.email, password: admin.password },
       });
       expect(loginResponse.status()).toBe(200);
 
@@ -245,9 +281,16 @@ export default function vessels(): void {
       const objectResponse = await request.get(objectUrl);
       expect(objectResponse.status()).toBe(404);
 
-      // DELETE test user (cleanup)
+      // Logout vessel user
+      await request.post("/api-ship-3d/user/logout");
+
+      // DELETE test user (cleanup) - login as super admin first
+      await request.post("/api-ship-3d/user/login", {
+        data: { email: superUser.email, password: superUser.password },
+      });
+
       const deleteUserResponse = await request.delete(
-        "/api-ship-3d/user/delete"
+        `/api-ship-3d/user/${admin.id}`
       );
       expect(deleteUserResponse.status()).toBe(200);
       const deleteUserJson = (await deleteUserResponse.json()) as ApiResponse;
