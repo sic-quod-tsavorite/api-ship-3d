@@ -9,8 +9,10 @@ import {
   logoutUser,
   checkAuth,
   updatePassword,
+  updateUserPasswordBySuper,
+  listUsers,
 } from "./controllers/authController";
-import { verifyToken } from "./middlewares/authMiddleware";
+import { verifyToken, verifySuper } from "./middlewares/authMiddleware";
 import { upload } from "./utils/upload";
 import {
   createVessel,
@@ -47,27 +49,58 @@ router.get("/", (req: Request, res: Response) => {
  *   post:
  *     tags:
  *       - User Routes
- *     summary: Register a new user
- *     description: Takes a user in the body and tries to register it in the database
+ *     summary: Register a new user (Super only)
+ *     description: Creates a new user account. Only super admin users can create new users.
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
- *             $ref: "#/components/schemas/UserCreate"
+ *             type: object
+ *             required:
+ *               - name
+ *               - email
+ *               - password
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 minLength: 6
+ *                 maxLength: 100
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 minLength: 6
+ *                 maxLength: 254
+ *               password:
+ *                 type: string
+ *                 format: password
+ *                 minLength: 8
+ *                 maxLength: 70
+ *               role:
+ *                 type: string
+ *                 enum: [super, admin]
+ *                 default: admin
  *           examples:
  *             sample:
  *               value:
  *                 name: "Alice Example"
  *                 email: "alice@example.com"
  *                 password: "P@ssw0rd123"
+ *                 role: "admin"
  *     responses:
- *       201:
+ *       200:
  *         description: User created successfully
  *         content:
  *           application/json:
  *             schema:
- *               $ref: "#/components/schemas/UserResponse"
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: null
+ *                 data:
+ *                   type: string
  *       400:
  *         description: Validation error
  *         content:
@@ -77,8 +110,10 @@ router.get("/", (req: Request, res: Response) => {
  *               properties:
  *                 error:
  *                   type: string
+ *       403:
+ *         description: Forbidden - Higher admin privileges required
  */
-router.post("/user/register", verifyToken, registerUser);
+router.post("/user/register", verifyToken, verifySuper, registerUser);
 
 /**
  * @swagger
@@ -146,23 +181,173 @@ router.get("/user/check-auth", verifyToken, checkAuth);
 
 /**
  * @swagger
- * /user/delete:
- *   delete:
+ * /users:
+ *   get:
  *     tags:
  *       - User Routes
- *     summary: Delete a user
- *     description: Deletes the authenticated user
+ *     summary: List all users (Super only)
+ *     description: Returns a list of all users in the system. Only super admin users can access this endpoint. Passwords are excluded from the response.
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: User deleted successfully
+ *         description: List of all users retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: null
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       _id:
+ *                         type: string
+ *                       name:
+ *                         type: string
+ *                       email:
+ *                         type: string
+ *                       role:
+ *                         type: string
+ *                         enum: [super, admin]
+ *                       registeredAt:
+ *                         type: string
+ *                         format: date-time
  *       401:
  *         description: Unauthorized
+ *       403:
+ *         description: Forbidden - Super admin privileges required
+ *       500:
+ *         description: Internal server error
+ */
+router.get("/users", verifyToken, verifySuper, listUsers);
+
+/**
+ * @swagger
+ * /user/{id}:
+ *   delete:
+ *     tags:
+ *       - User Routes
+ *     summary: Delete a user by ID (Super only)
+ *     description: Deletes a user account by ID. Only super admin users can delete users. Super admins cannot delete other super admin users via the API.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The user ID to delete
+ *     responses:
+ *       200:
+ *         description: User deleted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: null
+ *                 message:
+ *                   type: string
+ *       400:
+ *         description: Bad request - User ID is required
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden - Super admin privileges required or cannot delete super admin users
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
  *       404:
  *         description: User not found
  */
-router.delete("/user/delete", verifyToken, deleteUser);
+router.delete("/user/:id", verifyToken, verifySuper, deleteUser);
+
+/**
+ * @swagger
+ * /user/{id}/password:
+ *   put:
+ *     tags:
+ *       - User Routes
+ *     summary: Update a user's password (Super only)
+ *     description: Allows super admin to reset/update the password of a regular user. Cannot update passwords of other super admins.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The user ID whose password to update
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - newPassword
+ *             properties:
+ *               newPassword:
+ *                 type: string
+ *                 format: password
+ *                 minLength: 8
+ *                 maxLength: 70
+ *           examples:
+ *             sample:
+ *               value:
+ *                 newPassword: "NewP@ssw0rd456"
+ *     responses:
+ *       200:
+ *         description: Password updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: null
+ *                 message:
+ *                   type: string
+ *       400:
+ *         description: Validation error or User ID is required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden - Super admin privileges required or cannot update another super admin
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *       404:
+ *         description: User not found
+ */
+router.put(
+  "/user/:id/password",
+  verifyToken,
+  verifySuper,
+  updateUserPasswordBySuper
+);
 
 /**
  * @swagger
