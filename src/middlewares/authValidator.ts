@@ -9,7 +9,12 @@ import { User } from "../interfaces/userInterface";
  * @param data
  * @returns
  */
-export function validateUserRegistrationInfo(data: User): ValidationResult {
+export function validateUserRegistrationInfo(data: {
+  name: string;
+  email: string;
+  password: string;
+  role?: string;
+}): ValidationResult {
   const schema = Joi.object({
     name: Joi.string().min(6).max(100).required(),
     email: Joi.string()
@@ -26,6 +31,7 @@ export function validateUserRegistrationInfo(data: User): ValidationResult {
       .pattern(new RegExp("^(?=.*[A-Z])"))
       .pattern(new RegExp("^(?=.*[0-9])"))
       .pattern(new RegExp(`^(?=.*[!@#$%^&'*(),.?":{}|<>½§¾£€¥+~;=\`_\\-])`)),
+    role: Joi.string().valid("super", "admin").optional(),
   });
 
   return schema.validate(data);
@@ -61,6 +67,28 @@ export function validatePasswordUpdate(data: {
 }): ValidationResult {
   const schema = Joi.object({
     currentPassword: Joi.string().min(8).max(70).required(),
+    newPassword: Joi.string()
+      .min(8)
+      .max(70)
+      .required()
+      .pattern(new RegExp("^(?=.*[a-z])"))
+      .pattern(new RegExp("^(?=.*[A-Z])"))
+      .pattern(new RegExp("^(?=.*[0-9])"))
+      .pattern(new RegExp(`^(?=.*[!@#$%^&'*(),.?":{}|<>½§¾£€¥+~;=\`_\\-])`)),
+  });
+
+  return schema.validate(data);
+}
+
+/**
+ * Validate user password reset by super admin (newPassword only)
+ * @param data
+ * @returns
+ */
+export function validateAdminPasswordReset(data: {
+  newPassword: string;
+}): ValidationResult {
+  const schema = Joi.object({
     newPassword: Joi.string()
       .min(8)
       .max(70)

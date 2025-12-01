@@ -9,6 +9,7 @@ declare module "express-serve-static-core" {
       id: string;
       name: string;
       email: string;
+      role: string;
     };
   }
 }
@@ -39,6 +40,7 @@ export function verifyToken(
         id: String(payload.id ?? ""),
         name: String(payload.name ?? ""),
         email: String(payload.email ?? ""),
+        role: String(payload.role ?? "admin"),
       };
       next();
       return;
@@ -50,4 +52,30 @@ export function verifyToken(
       .status(400)
       .json({ error: "Invalid token. Error: " + (err as Error).message });
   }
+}
+
+/**
+ * Middleware to verify if user has super role
+ * @param req
+ * @param res
+ * @param next
+ */
+export function verifySuper(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  if (!req.user) {
+    res.status(401).json({ error: "Unauthorized: User not authenticated" });
+    return;
+  }
+
+  if (req.user.role !== "super") {
+    res
+      .status(403)
+      .json({ error: "Forbidden: Higher admin privileges required" });
+    return;
+  }
+
+  next();
 }
