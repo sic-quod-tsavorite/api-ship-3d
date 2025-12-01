@@ -4,6 +4,7 @@
     "node_modules/**/*",
     "dist/**/*",
     "tests/**/*",
+    "scripts/**/*",
     "playwright.config.ts"
   ]
 }
