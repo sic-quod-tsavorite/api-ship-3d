@@ -1,82 +1,116 @@
 # API-SHIP-3D
 
-This is the API backend for the [SHIP-3D-SITE](https://github.com/sic-quod-tsavorite/ship-3d-site) project. It serves data about maritime items to the frontend application.
-
 ![Github actions build status](https://github.com/sic-quod-tsavorite/api-ship-3d/actions/workflows/main.yaml/badge.svg)
 
-## Documentation for tools used in this project
+This is the REST API backend for the [SHIP-3D-SITE](https://github.com/sic-quod-tsavorite/ship-3d-site) project. It provides a complete backend solution for managing 3D vessel models, built with strict TypeScript and the Express.js framework. The API handles user authentication, vessel data management, and file storage for both preview images and 3D model files (GLB/GLTF format). It includes built-in validation for uploaded 3D models to ensure file integrity before storage.
 
-Here are the primary technologies used in this project. Check out their documentation to learn more:
+### Key Features
 
-- [Express.js](https://expressjs.com/): The web framework used.
-- [Mongoose](https://mongoosejs.com/docs/guide.html): Object Data Modeling (ODM) library for MongoDB.
-- [Playwright](https://playwright.dev/docs/intro): For end-to-end testing.
-- [Swagger](https://swagger.io/docs/): For API documentation and testing, using "swagger-jsdoc" and "swagger-ui-express".
-- [TypeScript](https://www.typescriptlang.org/docs/): Superset of JavaScript that adds static types.
+- User authentication with JWT (httpOnly cookies)
+- Vessel CRUD operations
+- Image and 3D model file uploads with validation
+- Static file serving for uploaded assets
+- Interactive API documentation via Swagger UI
+
+## Technologies Used
+
+**Runtime & Framework:**
+- Node.js
+- Express.js
+- TypeScript (strict mode)
+
+**Database:**
+- MongoDB
+- Mongoose ODM
+
+**Authentication & Security:**
+- JSON Web Tokens (jsonwebtoken)
+- bcrypt for password hashing
+- Cookie-parser for httpOnly cookies
+- CORS
+
+**File Handling:**
+- Multer for file uploads
+- gltf-validator for 3D model validation
+
+**Validation:**
+- Joi for request validation
+
+**Documentation:**
+- Swagger (swagger-jsdoc + swagger-ui-express)
+
+**Testing:**
+- Playwright for E2E testing
+- Faker.js for test data generation
+
+**Development Tools:**
+- ESLint + Prettier
+- Nodemon
+- dotenv-flow for environment management
 
 ## Recommended
 
 Use Visual Studio Code with recommended plugins from ".vscode" directory. Or an IDE with similar capabilities and plugins.
 
-## Setup
+## How to Run
 
-Make sure to install dependencies:
+### Install Dependencies
+
+Using your preferred package manager:
 
 ```bash
 npm install
+# or
+bun install
+# or
+pnpm install
+# or
+yarn install
 ```
 
 ### Environment Variables
 
-This project uses "dotenv-flow" to manage environment variables. Create ".env", ".env.development" and ".env.test" files in the root of the project.
+This project uses "dotenv-flow" to manage environment variables. Create `.env`, `.env.development`, `.env.test`, and `.env.production` files in the root of the project as needed.
 
-Example ".env" file:
+Example `.env` file:
 
 ```
 PORT=4000
 TOKEN_SECRET=your_token_secret
+FRONTEND_URL=http://frontend.url
 ```
 
-Example ".env.development" file:
+Example `.env.development` file:
 
 ```
 DBHOST=mongodb:url:devDB
 ```
 
-Example ".env.test" file:
+Example `.env.test` file:
 
 ```
 DBHOST=mongodb:url:testDB
 ```
 
-## Development Server
+Example `.env.production` file:
 
-To start the development server with auto-reloading on file changes, run:
-
-```bash
-npm run start-dev
+```
+DBHOST=mongodb:url:prodDB
 ```
 
-The server will be running on the port specified in your environment variables.
+### Available Scripts
 
-## Testing
+| Script | Command | Description |
+|--------|---------|-------------|
+| Development | `npm run start-dev` | Start dev server with auto-reload |
+| Test Server | `npm run start-test` | Start server in test mode |
+| Production | `npm run start-prod` | Start server in production mode |
+| Build | `npm run build` | Compile TypeScript to `dist/` |
+| Preview | `npm run preview` | Run compiled build |
+| Lint | `npm run lint` | Run ESLint with auto-fix |
+| Test | `npm run test` | Run Playwright tests |
+| Create Admin | `npm run create-admin` | Create admin user (dev only) |
 
-Run Playwright tests on the application:
+### API Documentation
 
-```bash
-npm run test
-```
-
-## Production
-
-Run lint on the application and check for errors/warnings:
-
-```bash
-npm run lint
-```
-
-Build the application for production. This will compile the TypeScript files into JavaScript in the "dist" directory.
-
-```bash
-npm run build
-```
+When the server is running, Swagger UI is available at the `/api-ship-3d/docs` endpoint.
