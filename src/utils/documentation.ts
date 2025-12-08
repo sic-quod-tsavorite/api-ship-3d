@@ -90,6 +90,7 @@ export function setupDocs(app: Application): void {
             _id: { type: "string" },
             name: { type: "string" },
             description: { type: "string" },
+            category: { type: "string" },
             image: { type: "string", format: "uri" },
             object: { type: "string", format: "uri" },
             registeredAt: { type: "string", format: "date-time" },
@@ -102,6 +103,7 @@ export function setupDocs(app: Application): void {
           properties: {
             name: { type: "string", example: "HMS Example" },
             description: { type: "string", example: "A test vessel" },
+            category: { type: "string", example: "Maintenance" },
             image: {
               type: "string",
               format: "binary",
@@ -121,6 +123,7 @@ export function setupDocs(app: Application): void {
           properties: {
             name: { type: "string", example: "HMS Updated" },
             description: { type: "string", example: "Updated description" },
+            category: { type: "string", example: "Supply Services" },
             image: {
               type: "string",
               format: "binary",

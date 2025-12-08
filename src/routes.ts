@@ -432,6 +432,8 @@ router.put("/user/update-password", verifyToken, updatePassword);
  *                 type: string
  *               description:
  *                 type: string
+ *               category:
+ *                 type: string
  *               image:
  *                 type: string
  *                 format: binary

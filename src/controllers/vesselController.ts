@@ -76,7 +76,7 @@ export async function createVessel(req: Request, res: Response): Promise<void> {
     const objectUrl = `${baseUrl}/uploads/objects/${objectFile.filename}`;
 
     const body = req.body as VesselBody;
-    const { name, description } = body;
+    const { name, description, category } = body;
     if (!name) {
       res.status(400).json({ error: "name is required" });
       return;
@@ -85,6 +85,7 @@ export async function createVessel(req: Request, res: Response): Promise<void> {
     const created = await vesselModel.create({
       name,
       description: description ?? "",
+      category: category ?? "",
       image: imageUrl,
       object: objectUrl,
     });
@@ -170,6 +171,7 @@ export async function updateVessel(req: Request, res: Response): Promise<void> {
     const body = req.body as VesselBody;
     if (body.name) update.name = body.name;
     if (body.description) update.description = body.description;
+    if (body.category !== undefined) update.category = body.category;
 
     const baseUrl = `${req.protocol}://${req.get("host")}${req.baseUrl || ""}`;
 

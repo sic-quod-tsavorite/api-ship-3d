@@ -5,6 +5,7 @@ import Joi from "joi";
 const vesselSchema = Joi.object({
   name: Joi.string().min(1).max(200).required(),
   description: Joi.string().allow("", null).max(2000),
+  category: Joi.string().allow("", null).max(200),
 });
 
 export function validateVessel(
