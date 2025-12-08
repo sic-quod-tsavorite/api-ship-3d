@@ -11,6 +11,7 @@ type TestVessel = {
   _id: string;
   name: string;
   description: string;
+  category: string;
   image: string;
   object: string;
 };
@@ -32,6 +33,7 @@ export default function vessels(): void {
   let vessel: {
     name: string;
     description: string;
+    category: string;
   };
 
   test.describe("Vessel API", () => {
@@ -67,6 +69,7 @@ export default function vessels(): void {
       vessel = {
         name: `Vessel ${faker.word.noun()} ${projectName}-${timestamp}`,
         description: faker.lorem.sentence(),
+        category: faker.word.adjective(),
       };
 
       // Login as super admin to create the test user
@@ -98,6 +101,7 @@ export default function vessels(): void {
         multipart: {
           name: vessel.name,
           description: vessel.description,
+          category: vessel.category,
         },
       });
       expect(response.status()).toBe(401);
@@ -114,6 +118,7 @@ export default function vessels(): void {
         multipart: {
           name: vessel.name,
           description: vessel.description,
+          category: vessel.category,
         },
       });
       expect([400, 500]).toContain(response.status());
@@ -141,6 +146,7 @@ export default function vessels(): void {
         multipart: {
           name: vessel.name,
           description: vessel.description,
+          category: vessel.category,
           image: {
             name: "image_test.png",
             mimeType: "image/png",
@@ -159,6 +165,7 @@ export default function vessels(): void {
       expect(createdVessel._id).toBeTruthy();
       expect(createdVessel.name).toBe(vessel.name);
       expect(createdVessel.description).toBe(vessel.description);
+      expect(createdVessel.category).toBe(vessel.category);
       expect(typeof createdVessel.image).toBe("string");
       expect(typeof createdVessel.object).toBe("string");
       const createdVesselId = createdVessel._id;
@@ -186,6 +193,7 @@ export default function vessels(): void {
       const updated = {
         name: `${vessel.name} Updated`,
         description: `${vessel.description} Updated`,
+        category: "Updated Category",
       };
 
       const newImageBuffer = fs.readFileSync(
@@ -217,6 +225,7 @@ export default function vessels(): void {
       const updatedVessel = (await updateResponse.json()) as TestVessel;
       expect(updatedVessel.name).toBe(updated.name);
       expect(updatedVessel.description).toBe(updated.description);
+      expect(updatedVessel.category).toBe(updated.category);
 
       // VERIFY old files are deleted - the old image and object URLs should now return 404
       const oldImageUrl = createdVessel.image.replace(
