@@ -11,7 +11,8 @@
     "preview": "cross-env NODE_ENV=development node -r dotenv-flow/config dist/index.js",
     "lint": "eslint src tests scripts --fix",
     "test": "npx playwright test --reporter=list",
-    "create-admin": "cross-env NODE_ENV=development npx tsx scripts/createAdminUser.ts"
+    "create-admin": "cross-env NODE_ENV=development npx tsx scripts/createAdminUser.ts",
+    "cleanup-test-db": "cross-env NODE_ENV=test npx tsx scripts/cleanupTestDb.ts"
   },
   "nodemonConfig": {
     "verbose": false,

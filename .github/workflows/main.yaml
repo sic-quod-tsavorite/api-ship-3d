@@ -44,6 +44,9 @@ jobs:
       - name: NPM install
         run: |
           npm install
+      - name: Clean test database
+        run: |
+          npm run cleanup-test-db
       - name: Security Audit
         run: |
           npm audit --audit-level=high
