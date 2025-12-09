@@ -11,6 +11,12 @@ process.env.NODE_ENV = "test";
 dotenvFlow.config();
 
 async function globalTeardown(): Promise<void> {
+  // Skip cleanup on CI since parallel jobs would interfere with each other
+  if (process.env.CI) {
+    console.log("⏭️  Skipping teardown on CI");
+    return;
+  }
+
   try {
     console.log("Cleaning up test data...");
 
