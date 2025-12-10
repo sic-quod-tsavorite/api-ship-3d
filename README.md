@@ -78,6 +78,10 @@ Example `.env` file:
 PORT=4000
 TOKEN_SECRET=your_token_secret
 FRONTEND_URL=http://frontend.url
+
+# Can be used for create admin script (optional)
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=Admin123!
 ```
 
 Example `.env.development` file:
@@ -109,7 +113,8 @@ DBHOST=mongodb:url:prodDB
 | Preview | `npm run preview` | Run compiled build |
 | Lint | `npm run lint` | Run ESLint with auto-fix |
 | Test | `npm run test` | Run Playwright tests |
-| Create Admin | `npm run create-admin` | Create admin user (dev only) |
+| Create Admin | `npm run create-admin` | Create super user (dev only) |
+| Cleanup Test DB | `npm run cleanup-test-db` | Clean up test database |
 
 ### API Documentation
 
