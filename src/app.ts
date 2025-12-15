@@ -3,6 +3,7 @@ import express, { Application } from "express";
 import dotenvFlow from "dotenv-flow";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import helmet from "helmet";
 import type { Server } from "http";
 
 // Project imports
@@ -17,6 +18,9 @@ dotenvFlow.config();
 const app: Application = express();
 
 export function startServer(): void {
+  // setup security headers
+  app.use(helmet());
+
   // setup CORS policy
   setupCors();
 
@@ -84,10 +88,17 @@ function setupCors(): void {
   app.use(
     cors({
       origin: process.env.FRONTEND_URL, // Allow requests from the frontend
-      // allow methods + headers + credentials
-      methods: "GET,HEAD,PUT,OPTIONS,PATCH,POST,DELETE",
-      allowedHeaders: ["Origin", "X-Requested-With", "Content-Type", "Accept"], // Allow specific headers
+      methods: ["GET", "HEAD", "PUT", "OPTIONS", "PATCH", "POST", "DELETE"],
+      allowedHeaders: [
+        "Origin",
+        "X-Requested-With",
+        "Content-Type",
+        "Accept",
+        "Authorization",
+      ],
       credentials: true,
+      optionsSuccessStatus: 200,
+      maxAge: 86400, // Cache preflight response for 24 hours
     })
   );
 }

@@ -39,7 +39,7 @@ const router: Router = Router();
  *        description: Server up and running.
  */
 router.get("/", (req: Request, res: Response) => {
-  res.status(200).send({ message: "Ship 3D API is running!" });
+  res.status(200).json({ message: "Ship 3D API is running!" });
 });
 
 // Auth routes

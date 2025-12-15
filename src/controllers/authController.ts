@@ -64,10 +64,8 @@ export async function registerUser(req: Request, res: Response): Promise<void> {
     const savedUser = await userObject.save();
 
     res.status(200).json({ error: null, data: savedUser._id });
-  } catch (err) {
-    res
-      .status(500)
-      .send("Error registering user. Error: " + (err as Error).message);
+  } catch (_err) {
+    res.status(500).json({ error: "Error registering user" });
   }
 }
 
@@ -141,10 +139,8 @@ export async function loginUser(req: Request, res: Response): Promise<void> {
         })
         .json({ error: null, data: { userId } });
     }
-  } catch (err) {
-    res
-      .status(500)
-      .send("Error logging in user. Error: " + (err as Error).message);
+  } catch (_err) {
+    res.status(500).json({ error: "Error logging in user" });
   }
 }
 
@@ -218,9 +214,7 @@ export async function deleteUser(req: Request, res: Response): Promise<void> {
       res.status(404).json({ error: "User not found" });
       return;
     }
-    res
-      .status(500)
-      .send("Error deleting user. Error: " + (err as Error).message);
+    res.status(500).json({ error: "Error deleting user" });
   }
 }
 
@@ -298,10 +292,8 @@ export async function updatePassword(
     res
       .status(200)
       .json({ error: null, message: "Password updated successfully" });
-  } catch (err) {
-    res
-      .status(500)
-      .send("Error updating password. Error: " + (err as Error).message);
+  } catch (_err) {
+    res.status(500).json({ error: "Error deleting user" });
   }
 }
 
@@ -387,7 +379,7 @@ export async function updateUserPasswordBySuper(
       return;
     }
     res.status(500).send({
-      error: "Error updating user password. Error: " + (err as Error).message,
+      error: "Error updating user password",
     });
   }
 }
@@ -410,9 +402,7 @@ export async function listUsers(req: Request, res: Response): Promise<void> {
       .exec();
 
     res.status(200).json({ error: null, data: users });
-  } catch (err) {
-    res
-      .status(500)
-      .send("Error listing users. Error: " + (err as Error).message);
+  } catch (_err) {
+    res.status(500).json({ error: "Error listing users" });
   }
 }
