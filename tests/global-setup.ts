@@ -54,31 +54,30 @@ async function globalSetup(): Promise<void> {
 
 /**
  * Helper to create super admin user using existing connection
+ * Uses findOneAndUpdate with upsert to avoid race conditions
  */
 async function createSuperInDb(options: {
   name: string;
   email: string;
   password: string;
 }): Promise<void> {
-  // Check if super admin already exists
-  const existingSuper = await userModel.findOne({ email: options.email });
-  if (existingSuper) {
-    return;
-  }
-
   // Hash password
   const salt = await bcrypt.genSalt(12);
   const hashedPassword = await bcrypt.hash(options.password, salt);
 
-  // Create super admin user
-  const superUser = new userModel({
-    name: options.name,
-    email: options.email,
-    password: hashedPassword,
-    role: "super",
-  });
-
-  await superUser.save();
+  // Use upsert to atomically create or update the user
+  await userModel.findOneAndUpdate(
+    { email: options.email },
+    {
+      $setOnInsert: {
+        name: options.name,
+        email: options.email,
+        password: hashedPassword,
+        role: "super",
+      },
+    },
+    { upsert: true }
+  );
 }
 
 export default globalSetup;
