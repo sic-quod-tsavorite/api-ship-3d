@@ -18,12 +18,12 @@ export function setupDocs(app: Application): void {
     },
     servers: [
       {
-        url: "http://localhost:" + process.env.PORT + "/api-ship-3d/",
-        description: "Local development server",
+        url: process.env.ONLINE_API,
+        description: "Online server",
       },
       {
-        url: "#",
-        description: "On render development server",
+        url: "http://localhost:" + process.env.PORT + "/api-ship-3d/",
+        description: "Local development server",
       },
     ],
     components: {
