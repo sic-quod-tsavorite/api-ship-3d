@@ -35,6 +35,7 @@ export function startServer(): void {
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("X-Frame-Options", "DENY");
         res.setHeader("Referrer-Policy", "no-referrer");
+        res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
         // Cache long-lived since filenames are unique/timestamped
         res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
       },
