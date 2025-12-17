@@ -12,7 +12,12 @@ import {
   updateUserPasswordBySuper,
   listUsers,
 } from "./controllers/authController";
-import { verifyToken, verifySuper } from "./middlewares/authMiddleware";
+import {
+  verifyToken,
+  verifySuper,
+  checkAbsoluteExpiry,
+  refreshToken,
+} from "./middlewares/authMiddleware";
 import { upload } from "./utils/upload";
 import {
   createVessel,
@@ -113,7 +118,14 @@ router.get("/", (req: Request, res: Response) => {
  *       403:
  *         description: Forbidden - Higher admin privileges required
  */
-router.post("/user/register", verifyToken, verifySuper, registerUser);
+router.post(
+  "/user/register",
+  verifyToken,
+  checkAbsoluteExpiry,
+  refreshToken,
+  verifySuper,
+  registerUser
+);
 
 /**
  * @swagger
@@ -177,7 +189,13 @@ router.post("/user/logout", logoutUser);
  *       401:
  *         description: Unauthorized
  */
-router.get("/user/check-auth", verifyToken, checkAuth);
+router.get(
+  "/user/check-auth",
+  verifyToken,
+  checkAbsoluteExpiry,
+  refreshToken,
+  checkAuth
+);
 
 /**
  * @swagger
@@ -223,7 +241,14 @@ router.get("/user/check-auth", verifyToken, checkAuth);
  *       500:
  *         description: Internal server error
  */
-router.get("/users", verifyToken, verifySuper, listUsers);
+router.get(
+  "/users",
+  verifyToken,
+  checkAbsoluteExpiry,
+  refreshToken,
+  verifySuper,
+  listUsers
+);
 
 /**
  * @swagger
@@ -270,7 +295,14 @@ router.get("/users", verifyToken, verifySuper, listUsers);
  *       404:
  *         description: User not found
  */
-router.delete("/user/:id", verifyToken, verifySuper, deleteUser);
+router.delete(
+  "/user/:id",
+  verifyToken,
+  checkAbsoluteExpiry,
+  refreshToken,
+  verifySuper,
+  deleteUser
+);
 
 /**
  * @swagger
@@ -345,6 +377,8 @@ router.delete("/user/:id", verifyToken, verifySuper, deleteUser);
 router.put(
   "/user/:id/password",
   verifyToken,
+  checkAbsoluteExpiry,
+  refreshToken,
   verifySuper,
   updateUserPasswordBySuper
 );
@@ -410,7 +444,13 @@ router.put(
  *       404:
  *         description: User not found
  */
-router.put("/user/update-password", verifyToken, updatePassword);
+router.put(
+  "/user/update-password",
+  verifyToken,
+  checkAbsoluteExpiry,
+  refreshToken,
+  updatePassword
+);
 
 // Vessel routes
 /**
@@ -453,6 +493,8 @@ router.post(
     { name: "object", maxCount: 1 },
   ]),
   verifyToken,
+  checkAbsoluteExpiry,
+  refreshToken,
   validateVessel,
   createVessel
 );
@@ -536,6 +578,8 @@ router.put(
     { name: "object", maxCount: 1 },
   ]),
   verifyToken,
+  checkAbsoluteExpiry,
+  refreshToken,
   updateVessel
 );
 
@@ -558,6 +602,12 @@ router.put(
  *       404:
  *         description: Vessel not found
  */
-router.delete("/vessels/:id", verifyToken, deleteVessel);
+router.delete(
+  "/vessels/:id",
+  verifyToken,
+  checkAbsoluteExpiry,
+  refreshToken,
+  deleteVessel
+);
 
 export default router;

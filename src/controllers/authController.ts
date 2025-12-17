@@ -116,9 +116,10 @@ export async function loginUser(req: Request, res: Response): Promise<void> {
           email: userFromDb.email,
           id: userId,
           role: userFromDb.role,
+          sessionStart: Date.now(),
         },
         process.env.TOKEN_SECRET as string,
-        { expiresIn: "2h" }
+        { expiresIn: "15m" }
       );
 
       // attach the token as a cookie and send it back to the client

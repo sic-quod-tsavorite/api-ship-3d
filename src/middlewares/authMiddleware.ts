@@ -10,6 +10,7 @@ declare module "express-serve-static-core" {
       name: string;
       email: string;
       role: string;
+      sessionStart: number;
     };
   }
 }
@@ -41,6 +42,7 @@ export function verifyToken(
         name: String(payload.name ?? ""),
         email: String(payload.email ?? ""),
         role: String(payload.role ?? "admin"),
+        sessionStart: Number(payload.sessionStart ?? Date.now()),
       };
       next();
       return;
@@ -77,5 +79,66 @@ export function verifySuper(
     return;
   }
 
+  next();
+}
+
+const ABSOLUTE_TIMEOUT = 8 * 60 * 60 * 1000; // 8 hours in ms
+
+/**
+ * Middleware to check if session has exceeded absolute timeout (8 hours)
+ * @param req
+ * @param res
+ * @param next
+ */
+export function checkAbsoluteExpiry(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  if (req.user?.sessionStart) {
+    const sessionAge = Date.now() - req.user.sessionStart;
+    if (sessionAge > ABSOLUTE_TIMEOUT) {
+      res.clearCookie("auth-token");
+      res.status(401).json({
+        error: "Session expired",
+        reason: "absolute_timeout",
+      });
+      return;
+    }
+  }
+  next();
+}
+
+/**
+ * Middleware to refresh JWT token (sliding window expiration)
+ * @param req
+ * @param res
+ * @param next
+ */
+export function refreshToken(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  if (req.user) {
+    const NODE_ENV = process.env.NODE_ENV;
+    const newToken = jwt.sign(
+      {
+        name: req.user.name,
+        email: req.user.email,
+        id: req.user.id,
+        role: req.user.role,
+        sessionStart: req.user.sessionStart,
+      },
+      process.env.TOKEN_SECRET as string,
+      { expiresIn: "15m" }
+    );
+    res.cookie("auth-token", newToken, {
+      httpOnly: true,
+      secure: NODE_ENV !== "development" && NODE_ENV !== "test",
+      sameSite:
+        NODE_ENV === "development" || NODE_ENV === "test" ? "lax" : "strict",
+    });
+  }
   next();
 }
