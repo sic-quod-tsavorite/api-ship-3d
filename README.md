@@ -95,6 +95,7 @@ Example `.env.test` file:
 
 ```
 DBHOST=mongodb:url:testDB
+PORT=4001
 ```
 
 Example `.env.production` file:
