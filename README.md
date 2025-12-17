@@ -28,6 +28,7 @@ This is the REST API backend for the [SHIP-3D-SITE](https://github.com/sic-quod-
 - bcrypt for password hashing
 - Cookie-parser for httpOnly cookies
 - CORS
+- Helmet for security headers
 
 **File Handling:**
 - Multer for file uploads
