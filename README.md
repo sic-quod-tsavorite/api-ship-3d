@@ -109,10 +109,12 @@ DBHOST=mongodb:url:prodDB
 | Script | Command | Description |
 |--------|---------|-------------|
 | Development | `npm run start-dev` | Start dev server with auto-reload |
+| Development (Bun) | `bun run start-dev:bun` | Start dev server with Bun (requires Bun runtime) |
 | Test Server | `npm run start-test` | Start server in test mode |
 | Production | `npm run start-prod` | Start server in production mode |
 | Build | `npm run build` | Compile TypeScript to `dist/` |
 | Preview | `npm run preview` | Run compiled build |
+| Preview (Bun) | `bun run preview:bun` | Run compiled build with Bun (requires Bun runtime) |
 | Lint | `npm run lint` | Run ESLint with auto-fix |
 | Test | `npm run test` | Run Playwright tests |
 | Create Admin | `npm run create-admin` | Create super user (dev only) |
