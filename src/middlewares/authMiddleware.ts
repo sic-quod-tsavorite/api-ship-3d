@@ -137,7 +137,7 @@ export function refreshToken(
       httpOnly: true,
       secure: NODE_ENV !== "development" && NODE_ENV !== "test",
       sameSite:
-        NODE_ENV === "development" || NODE_ENV === "test" ? "lax" : "strict",
+        NODE_ENV === "development" || NODE_ENV === "test" ? "lax" : "none",
     });
   }
   next();

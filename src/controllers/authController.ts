@@ -136,7 +136,7 @@ export async function loginUser(req: Request, res: Response): Promise<void> {
             process.env.NODE_ENV === "development" ||
             process.env.NODE_ENV === "test"
               ? "lax"
-              : "strict", // not strict in development or test
+              : "none", // allow cross-site cookies in production
         })
         .json({ error: null, data: { userId } });
     }
