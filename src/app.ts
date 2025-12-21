@@ -17,6 +17,9 @@ dotenvFlow.config();
 // create express application
 const app: Application = express();
 
+// Trust proxy headers from Render.com (required for correct req.protocol behind reverse proxy)
+app.set("trust proxy", true);
+
 export function startServer(): void {
   // setup security headers
   app.use(helmet());
