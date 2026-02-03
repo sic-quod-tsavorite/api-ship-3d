@@ -5,7 +5,10 @@ import fs from "fs";
 import crypto from "crypto";
 import { Request } from "express";
 
-const uploadsBase = path.resolve(__dirname, "..", "uploads");
+// Use UPLOADS_PATH from env, or fallback to projectfolder (local development)
+const uploadsBase = process.env.UPLOADS_PATH
+  ? path.resolve(process.env.UPLOADS_PATH)
+  : path.resolve(__dirname, "..", "uploads");
 const imagesDir = path.join(uploadsBase, "images");
 const objectsDir = path.join(uploadsBase, "objects");
 
